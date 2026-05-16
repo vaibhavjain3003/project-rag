@@ -1,0 +1,55 @@
+# Web framework
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+
+# Database
+sqlalchemy[asyncio]==2.0.41
+asyncpg==0.30.0
+alembic==1.15.2
+
+# Redis
+redis==5.3.0
+
+# Qdrant
+qdrant-client==1.14.2
+
+# S3 / MinIO
+boto3==1.38.16
+
+# Pydantic settings
+pydantic-settings==2.9.1
+
+# Hashing / Security
+passlib==1.7.4
+
+# HTTP client (for health checks)
+httpx==0.28.1
+
+# Structured logging
+structlog==25.4.0
+
+# Celery (async task queue)
+celery[redis]==5.5.1
+
+# OpenAI embeddings + LLM
+openai==1.86.0
+
+# Anthropic LLM
+anthropic==0.52.0
+
+# Document parsing
+unstructured[all-docs]==0.17.2
+
+# Tiktoken (token counting)
+tiktoken==0.9.0
+
+# OpenTelemetry — distributed tracing
+opentelemetry-api==1.32.1
+opentelemetry-sdk==1.32.1
+opentelemetry-instrumentation-fastapi==0.53b1
+opentelemetry-exporter-otlp-proto-grpc==1.32.1
+# Note: protobuf 5.x is needed by unstructured; OTel gRPC exporter works with it in practice
+
+# psycopg2 (Alembic sync driver)
+psycopg2-binary==2.9.10

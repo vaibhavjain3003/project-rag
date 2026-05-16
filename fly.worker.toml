@@ -1,0 +1,28 @@
+# Fly.io config — Celery worker service
+# Deploy: fly deploy --config fly.worker.toml
+# Set secrets: fly secrets set KEY=value --app rag-platform-worker
+#
+# NOTE: 256 MB RAM is fine for small/text documents.
+# For heavy docs (large PDFs, scanned files), run the worker LOCALLY instead:
+#   REDIS_URL=<upstash-url> celery -A src.celery_app worker --pool=solo --queues=ingestion --loglevel=info
+# The local worker connects to the same Upstash Redis queue and picks up tasks
+# submitted through the cloud API.
+
+app            = "rag-platform-worker"
+primary_region = "ord"   # must match API region
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_ENV   = "production"
+  LOG_LEVEL = "INFO"
+
+# Override the default uvicorn CMD with celery.
+# entrypoint.sh runs migrations first, then hands off to this command.
+[processes]
+  app = "celery -A src.celery_app worker --pool=solo --queues=ingestion --loglevel=info"
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "256mb"

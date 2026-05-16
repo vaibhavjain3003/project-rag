@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-worker
+  namespace: rag-platform
+  labels:
+    app: rag-worker
+    component: worker
+spec:
+  replicas: 1   # KEDA ScaledObject below overrides this dynamically
+  selector:
+    matchLabels:
+      app: rag-worker
+  template:
+    metadata:
+      labels:
+        app: rag-worker
+        component: worker
+    spec:
+      containers:
+        - name: worker
+          image: rag-platform/api:latest   # same image as API; Celery runs from it
+          imagePullPolicy: Always
+          command:
+            - celery
+            - -A
+            - src.celery_app
+            - worker
+            - --queues=ingestion
+            - --concurrency=4
+            - --loglevel=info
+            - --without-heartbeat   # reduce Redis traffic
+          envFrom:
+            - configMapRef:
+                name: rag-platform-config
+            - secretRef:
+                name: rag-platform-secrets
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"   # document parsing and embedding can be memory-intensive
+          livenessProbe:
+            exec:
+              command:
+                - celery
+                - -A
+                - src.celery_app
+                - inspect
+                - ping
+                - -d
+                - celery@$HOSTNAME
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 3
+      terminationGracePeriodSeconds: 300   # allow in-progress tasks to finish

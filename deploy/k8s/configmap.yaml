@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rag-platform-config
+  namespace: rag-platform
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  QDRANT_HOST: "qdrant-service"
+  QDRANT_PORT: "6333"
+  S3_ENDPOINT_URL: "http://minio-service:9000"
+  S3_BUCKET_NAME: "rag-documents"
+  REDIS_URL: "redis://redis-service:6379/0"
+  # OTLP_ENDPOINT: "http://jaeger-service:4317"  # uncomment to enable tracing
