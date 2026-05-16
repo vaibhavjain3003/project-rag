@@ -1,135 +1,158 @@
-# Deployment Plan: Fly.io (Free Tier)
+# Deployment Plan: Oracle Cloud Always Free
 
-## Goal
+## Why Oracle Cloud
 
-Host the platform publicly at zero cost using Fly.io's free allowance (3 shared VMs, always-on) and free-tier managed services for every dependency.
+The only permanently free option that supports both a web service and a background Celery worker with adequate RAM:
 
----
+| Platform | RAM | Free Forever | Worker Support |
+|----------|-----|-------------|----------------|
+| **Oracle Cloud ARM (Ampere A1)** | 24 GB / 4 OCPUs total | YES | YES |
+| Oracle Cloud AMD | 1 GB × 2 VMs | YES | YES |
+| Google Cloud e2-micro | 1 GB × 1 VM | YES | Tight |
+| Hugging Face Spaces | 16 GB, 1 container | YES | NO (suspends 48h) |
+| Fly.io | 256 MB | NO (2h trial only) | — |
+| Koyeb | 512 MB | NO (acquired by Mistral, Feb 2026) | — |
 
-## External Service Setup
-
-| Service | Provider | Free Tier | Notes |
-|---------|----------|-----------|-------|
-| PostgreSQL | **Neon.tech** | 0.5 GB, no expiry, serverless PG | Preferred over Render (expires in 30 days) |
-| Redis | **Upstash** | 10K commands/day, 256 MB | Create Redis database, copy `rediss://` URL |
-| Vector DB | **Qdrant Cloud** | 1 cluster, 1 GB RAM | Create free cluster, copy host + API key |
-| Object Storage | **Cloudflare R2** | 10 GB/mo free, no egress | Create bucket `rag-documents`, generate R2 API token |
-| API service | **Fly.io** app `rag-platform-api` | shared-cpu-1x, 256 MB, always-on | Exposes port 8000 |
-| Worker service | **Fly.io** app `rag-platform-worker` | shared-cpu-1x, 256 MB, always-on | Background, no port |
-
-**Setup order:** Neon → Upstash → Qdrant Cloud → Cloudflare R2 → then Fly.io (needs all URLs first).
+**Use ARM Ampere A1**: allocate as 2 VMs × 2 OCPU / 12 GB RAM each.
 
 ---
 
-## RAM Constraint & Local Celery Fallback
+## External Managed Services (unchanged)
 
-Fly.io free VMs have **256 MB RAM**. This is fine for:
-- FastAPI (API service) — ~80 MB idle
-- Celery worker processing **small/text documents** — ~150 MB
+| Service | Provider | Free Tier |
+|---------|----------|-----------|
+| PostgreSQL | **Neon.tech** | 0.5 GB, no expiry |
+| Redis | **Upstash** | 10K commands/day, 256 MB |
+| Vector DB | **Qdrant Cloud** | 1 cluster, 1 GB RAM |
+| Object Storage | **Cloudflare R2** | 10 GB/mo, no egress fees |
 
-But **NOT fine for large/scanned PDFs** — `unstructured` can spike to 500 MB+ during parsing.
+---
 
-**Solution:** Run the worker locally for heavy documents. It connects to the same Upstash Redis queue:
+## RAM Constraint & Local Worker Fallback
+
+Oracle ARM VMs have 12 GB RAM — plenty for the API and worker. For very large PDF batches that push memory limits, run the worker locally:
 
 ```bash
-# In a terminal on your local machine:
-REDIS_URL=rediss://<upstash-url> \
-DATABASE_URL=postgresql+asyncpg://<neon-url> \
-DATABASE_URL_SYNC=postgresql://<neon-url> \
-QDRANT_HOST=<id>.qdrant.io \
-QDRANT_API_KEY=<key> \
-S3_ENDPOINT_URL=https://<id>.r2.cloudflarestorage.com \
-S3_ACCESS_KEY=<key> \
-S3_SECRET_KEY=<secret> \
-S3_BUCKET_NAME=rag-documents \
-OPENAI_API_KEY=<key> \
+# .env already has REDIS_URL pointing to Upstash production
 celery -A src.celery_app worker --pool=solo --queues=ingestion --loglevel=info
 ```
 
-Or add all these to your `.env` and run:
-```bash
-celery -A src.celery_app worker --pool=solo --queues=ingestion --loglevel=info
-```
-
-The cloud API submits tasks to Upstash Redis → your local worker picks them up → indexes into Qdrant Cloud. No code change needed; it's just pointing at the same queue.
+Local worker connects to the same Upstash Redis queue and picks up tasks from the cloud API. No code change needed.
 
 ---
 
-## Code Changes (Already Done)
+## Oracle Cloud VM Setup
 
-| File | Change |
-|------|--------|
-| `alembic/env.py` | Reads `DATABASE_URL_SYNC` from env, overrides hardcoded `alembic.ini` |
-| `entrypoint.sh` | Runs `alembic upgrade head` then `exec "$@"` on startup |
-| `Dockerfile` | `ENTRYPOINT ["./entrypoint.sh"]`, keeps `CMD` as uvicorn |
-| `src/config.py` | Added `qdrant_api_key: str \| None = None` |
-| `src/services/vector_store.py` | Passes `api_key` to `QdrantClient` |
-| `fly.toml` | Fly.io config for API service |
-| `fly.worker.toml` | Fly.io config for Celery worker |
+### 1. Create Account
+- Go to cloud.oracle.com → Create Account
+- Add credit card (verification only — no charges within Always Free limits)
+
+### 2. Create VM Instance
+
+**Compute → Instances → Create Instance**
+
+| Field | Value |
+|-------|-------|
+| Name | `rag-api` (repeat for `rag-worker`) |
+| Image | Ubuntu 22.04 |
+| Shape | **VM.Standard.A1.Flex** (Ampere ARM) |
+| OCPU | 2 |
+| Memory | 12 GB |
+| SSH Key | Upload your `~/.ssh/id_rsa.pub` |
+
+### 3. Open Port 8000
+
+**Networking → Virtual Cloud Networks → your VCN → Security Lists → Default → Add Ingress Rule**
+
+| Field | Value |
+|-------|-------|
+| Source CIDR | `0.0.0.0/0` |
+| Protocol | TCP |
+| Destination Port | `8000` |
+
+### 4. SSH into VM
+
+```bash
+ssh ubuntu@<public-ip>
+```
+
+### 5. Install Docker
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker ubuntu
+newgrp docker   # apply group without logout
+```
+
+### 6. Clone Repo & Configure
+
+```bash
+git clone https://github.com/<your-username>/project-rag.git
+cd project-rag
+cp .env.example .env.prod
+nano .env.prod   # fill in all production values (see env var table below)
+```
+
+### 7. Deploy
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Watch logs:
+```bash
+docker compose -f docker-compose.prod.yml logs -f api     # migrations + uvicorn
+docker compose -f docker-compose.prod.yml logs -f worker  # celery ready
+```
 
 ---
 
-## Deployment Steps
+## Environment Variables for `.env.prod`
 
-### 1. Install Fly CLI
+| Variable | Where to get it |
+|----------|----------------|
+| `DATABASE_URL` | Neon → Connection string (change `postgresql://` → `postgresql+asyncpg://`) |
+| `DATABASE_URL_SYNC` | Neon → Connection string (keep `postgresql://`) |
+| `REDIS_URL` | Upstash → Redis → Connect → `rediss://...` |
+| `QDRANT_HOST` | Qdrant Cloud → Cluster URL (e.g. `abc123.us-east4-0.gcp.cloud.qdrant.io`) |
+| `QDRANT_PORT` | `6333` |
+| `QDRANT_API_KEY` | Qdrant Cloud → Cluster → API Keys → Create |
+| `S3_ENDPOINT_URL` | Cloudflare → R2 → `https://<account-id>.r2.cloudflarestorage.com` |
+| `S3_ACCESS_KEY` | Cloudflare R2 API Token → Access Key ID |
+| `S3_SECRET_KEY` | Cloudflare R2 API Token → Secret Access Key |
+| `S3_BUCKET_NAME` | `rag-documents` |
+| `OPENAI_API_KEY` | platform.openai.com → API Keys |
+| `APP_ENV` | `production` |
+| `LOG_LEVEL` | `INFO` |
+
+---
+
+## Code Files for Deployment (already implemented)
+
+| File | Purpose |
+|------|---------|
+| `Dockerfile` | Multi-stage build, ENTRYPOINT = entrypoint.sh |
+| `entrypoint.sh` | Runs `alembic upgrade head` then `exec "$@"` |
+| `docker-compose.prod.yml` | API + worker only, no local services |
+| `alembic/env.py` | Reads `DATABASE_URL_SYNC` from env (not hardcoded) |
+| `src/config.py` | `QDRANT_API_KEY` field added |
+
+---
+
+## Verification
 
 ```bash
-# macOS
-brew install flyctl
+# From your local machine:
+curl http://<oracle-public-ip>:8000/health
 
-# or
-curl -L https://fly.io/install.sh | sh
+# Fast smoke test (no LLM calls)
+BASE_URL=http://<oracle-public-ip>:8000 SKIP_QUERY=1 python scripts/smoke_test.py
+
+# Full smoke test
+BASE_URL=http://<oracle-public-ip>:8000 python scripts/smoke_test.py
 ```
 
-### 2. Login and create two apps
-
-```bash
-fly auth login
-
-fly apps create rag-platform-api
-fly apps create rag-platform-worker
-```
-
-### 3. Set secrets on both apps
-
-```bash
-# API secrets
-fly secrets set \
-  DATABASE_URL="postgresql+asyncpg://<neon-pooler-url>" \
-  DATABASE_URL_SYNC="postgresql://<neon-pooler-url>" \
-  REDIS_URL="rediss://<upstash-url>" \
-  QDRANT_HOST="<id>.qdrant.io" \
-  QDRANT_PORT="6333" \
-  QDRANT_API_KEY="<qdrant-api-key>" \
-  S3_ENDPOINT_URL="https://<account-id>.r2.cloudflarestorage.com" \
-  S3_ACCESS_KEY="<r2-access-key>" \
-  S3_SECRET_KEY="<r2-secret-key>" \
-  S3_BUCKET_NAME="rag-documents" \
-  OPENAI_API_KEY="<openai-key>" \
-  --app rag-platform-api
-
-# Worker secrets (same values)
-fly secrets set \
-  DATABASE_URL="postgresql+asyncpg://<neon-pooler-url>" \
-  DATABASE_URL_SYNC="postgresql://<neon-pooler-url>" \
-  REDIS_URL="rediss://<upstash-url>" \
-  QDRANT_HOST="<id>.qdrant.io" \
-  QDRANT_PORT="6333" \
-  QDRANT_API_KEY="<qdrant-api-key>" \
-  S3_ENDPOINT_URL="https://<account-id>.r2.cloudflarestorage.com" \
-  S3_ACCESS_KEY="<r2-access-key>" \
-  S3_SECRET_KEY="<r2-secret-key>" \
-  S3_BUCKET_NAME="rag-documents" \
-  OPENAI_API_KEY="<openai-key>" \
-  --app rag-platform-worker
-
-### 4. Deploy API
-
-```bash
-fly deploy --config fly.toml
-```
-
-Watch logs — should see:
+Expected API logs on first start:
 ```
 Running database migrations...
 Alembic: Running upgrade ...
@@ -137,13 +160,7 @@ Migrations complete.
 INFO: Uvicorn running on http://0.0.0.0:8000
 ```
 
-### 5. Deploy worker
-
-```bash
-fly deploy --config fly.worker.toml
-```
-
-Watch logs — should see:
+Expected worker logs:
 ```
 Running database migrations...
 Migrations complete.
@@ -152,36 +169,11 @@ celery@<hostname> ready.
 
 ---
 
-## Verification
+## Updates
 
 ```bash
-# Get your API URL
-fly status --app rag-platform-api
-
-# Health check
-curl https://rag-platform-api.fly.dev/health
-
-# Fast smoke test (no LLM calls, no embedding cost)
-BASE_URL=https://rag-platform-api.fly.dev SKIP_QUERY=1 python scripts/smoke_test.py
-
-# Full smoke test
-BASE_URL=https://rag-platform-api.fly.dev python scripts/smoke_test.py
+# On the Oracle VM, pull latest and rebuild
+cd project-rag
+git pull origin main
+docker compose -f docker-compose.prod.yml up -d --build
 ```
-
----
-
-## Env Var Reference
-
-| Variable | Where to get it |
-|----------|----------------|
-| `DATABASE_URL` | Neon → Project → Connection string (pooled, change `postgresql://` to `postgresql+asyncpg://`) |
-| `DATABASE_URL_SYNC` | Neon → Project → Connection string (pooled, keep `postgresql://`) |
-| `REDIS_URL` | Upstash → Redis → Connect → copy `rediss://...` URL |
-| `QDRANT_HOST` | Qdrant Cloud → Cluster → URL (e.g. `abc123.us-east4-0.gcp.cloud.qdrant.io`) |
-| `QDRANT_PORT` | `6333` |
-| `QDRANT_API_KEY` | Qdrant Cloud → Cluster → API Keys → Create |
-| `S3_ENDPOINT_URL` | Cloudflare → R2 → Manage R2 API Tokens → `https://<account-id>.r2.cloudflarestorage.com` |
-| `S3_ACCESS_KEY` | Cloudflare R2 API Token → Access Key ID |
-| `S3_SECRET_KEY` | Cloudflare R2 API Token → Secret Access Key |
-| `S3_BUCKET_NAME` | `rag-documents` (create this bucket in R2 first) |
-| `OPENAI_API_KEY` | platform.openai.com → API Keys |
