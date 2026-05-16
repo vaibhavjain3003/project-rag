@@ -39,7 +39,7 @@ openai==1.86.0
 anthropic==0.52.0
 
 # Document parsing
-unstructured[all-docs]==0.17.2
+unstructured[pdf,docx]==0.17.2
 
 # Tiktoken (token counting)
 tiktoken==0.9.0
