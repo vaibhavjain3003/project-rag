@@ -35,10 +35,8 @@ class ConversationStore:
     """
 
     def __init__(self, redis_url: str | None = None) -> None:
-        self._redis = aioredis.from_url(
-            redis_url or settings.redis_url,
-            decode_responses=True,
-        )
+        from src.core.redis_client import make_redis_client
+        self._redis = make_redis_client(decode_responses=True)
 
     # ------------------------------------------------------------------
     # Message window

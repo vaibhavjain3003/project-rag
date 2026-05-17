@@ -99,7 +99,8 @@ _redis_client: aioredis.Redis | None = None
 def _get_redis() -> aioredis.Redis:
     global _redis_client
     if _redis_client is None:
-        _redis_client = aioredis.from_url(settings.redis_url, decode_responses=False)
+        from src.core.redis_client import make_redis_client
+        _redis_client = make_redis_client(decode_responses=False)
     return _redis_client
 
 

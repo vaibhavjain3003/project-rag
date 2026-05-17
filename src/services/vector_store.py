@@ -58,10 +58,11 @@ class VectorStore:
         self._tenant_id = str(tenant_id)
         self._collection = f"tenant_{str(tenant_id).replace('-', '')}"
         self._dimensions = dimensions
-        self._client = client or QdrantClient(
-            host=settings.qdrant_host,
-            port=settings.qdrant_port,
-            api_key=settings.qdrant_api_key or None,
+        _host = settings.qdrant_host
+        self._client = client or (
+            QdrantClient(url=_host, api_key=settings.qdrant_api_key or None)
+            if _host.startswith("http://") or _host.startswith("https://")
+            else QdrantClient(host=_host, port=settings.qdrant_port, api_key=settings.qdrant_api_key or None)
         )
 
     # ------------------------------------------------------------------

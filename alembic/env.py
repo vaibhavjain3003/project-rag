@@ -4,15 +4,23 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 import os
+from pathlib import Path
 
 from alembic import context
+
+# Load .env file if present (so `alembic upgrade head` works without
+# manually exporting env vars in the shell).
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+except ImportError:
+    pass  # python-dotenv not installed — rely on shell env vars
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-# Override the hardcoded alembic.ini URL with the environment variable when
-# running in any non-local environment (Koyeb, Docker, CI, etc.).
+# Override the hardcoded alembic.ini URL with the environment variable.
 _db_url = os.getenv("DATABASE_URL_SYNC")
 if _db_url:
     config.set_main_option("sqlalchemy.url", _db_url)

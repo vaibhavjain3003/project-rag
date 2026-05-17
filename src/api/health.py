@@ -18,8 +18,8 @@ async def _check_postgres() -> str:
 
 async def _check_redis() -> str:
     try:
-        import redis.asyncio as aioredis
-        r = aioredis.from_url(settings.redis_url)
+        from src.core.redis_client import make_redis_client
+        r = make_redis_client()
         await r.ping()
         await r.aclose()
         return "ok"
@@ -29,20 +29,40 @@ async def _check_redis() -> str:
 
 async def _check_qdrant() -> str:
     try:
-        import httpx
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(f"http://{settings.qdrant_host}:{settings.qdrant_port}/healthz", timeout=3)
-            return "ok" if resp.status_code == 200 else f"error: status {resp.status_code}"
+        from qdrant_client import QdrantClient
+        # Use url= when host already contains the protocol (e.g. Qdrant Cloud URLs).
+        host = settings.qdrant_host
+        if host.startswith("http://") or host.startswith("https://"):
+            client = QdrantClient(url=host, api_key=settings.qdrant_api_key or None)
+        else:
+            client = QdrantClient(
+                host=host,
+                port=settings.qdrant_port,
+                api_key=settings.qdrant_api_key or None,
+            )
+        client.get_collections()
+        return "ok"
     except Exception as e:
         return f"error: {e}"
 
 
-async def _check_minio() -> str:
+async def _check_storage() -> str:
+    """Check S3-compatible object storage (MinIO or Cloudflare R2)."""
     try:
-        import httpx
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(f"{settings.s3_endpoint_url}/minio/health/live", timeout=3)
-            return "ok" if resp.status_code == 200 else f"error: status {resp.status_code}"
+        import boto3
+        from botocore.exceptions import ClientError
+        s3 = boto3.client(
+            "s3",
+            endpoint_url=settings.s3_endpoint_url,
+            aws_access_key_id=settings.s3_access_key,
+            aws_secret_access_key=settings.s3_secret_key,
+        )
+        s3.head_bucket(Bucket=settings.s3_bucket_name)
+        return "ok"
+    except ClientError as e:
+        code = e.response["Error"]["Code"]
+        # 403 = bucket exists but no permission to inspect — still reachable
+        return "ok" if code == "403" else f"error: {e}"
     except Exception as e:
         return f"error: {e}"
 
@@ -53,7 +73,7 @@ async def health_check():
         "postgres": await _check_postgres(),
         "redis": await _check_redis(),
         "qdrant": await _check_qdrant(),
-        "minio": await _check_minio(),
+        "storage": await _check_storage(),
     }
     all_ok = all(v == "ok" for v in checks.values())
     status_code = 200 if all_ok else 503
