@@ -27,6 +27,7 @@ engine = create_async_engine(
     echo=False,
     pool_size=10,
     max_overflow=20,
+    pool_pre_ping=True,   # re-validates connections before use; handles Neon idle suspends
     connect_args=_ssl_arg,
 )
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)

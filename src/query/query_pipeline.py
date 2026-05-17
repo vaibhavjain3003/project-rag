@@ -7,7 +7,7 @@ and executes the following DAG on each request:
   1. Cache check         — exact-match Redis lookup
   2. Memory load         — conversation context from Redis
   3. Query rewriting     — 2-3 variants via Haiku
-  4. Hybrid retrieval    — vector + keyword (stub) → RRF fusion → reranker
+  4. Hybrid retrieval    — vector + keyword → RRF fusion → reranker
   5. Context optimisation— token-budget, lost-in-middle ordering
   6. LLM generation      — Claude Sonnet with full prompt + citation instructions
   7. Citation validation — strip out-of-range [SRC_N] refs

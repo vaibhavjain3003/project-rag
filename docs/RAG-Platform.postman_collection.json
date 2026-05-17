@@ -1,0 +1,465 @@
+{
+  "info": {
+    "name": "RAG Platform API",
+    "description": "Multi-Tenant RAG Platform — all endpoints.\n\n**Setup:**\n1. Set `base_url` variable to your server (default: `http://localhost:8000`)\n2. Use **Create Tenant** → copy `id` → set `tenant_id` variable\n3. Use **Create API Key** → copy `raw_key` → set `api_key` variable\n4. Upload a document, wait for `status: active`, then query\n\n**Auth:** All document and query endpoints require `Authorization: Bearer {{api_key}}` header.\nTenant management endpoints require no auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",    "value": "http://localhost:8000", "type": "string" },
+    { "key": "tenant_id",   "value": "",                      "type": "string" },
+    { "key": "api_key",     "value": "",                      "type": "string" },
+    { "key": "document_id", "value": "",                      "type": "string" },
+    { "key": "key_id",      "value": "",                      "type": "string" },
+    { "key": "conversation_id", "value": "",                  "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] },
+            "description": "Returns status of all backing services: postgres, redis, qdrant, storage.\n\n200 = all healthy, 503 = one or more degraded."
+          },
+          "response": [
+            {
+              "name": "Healthy",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"healthy\",\n  \"postgres\": \"ok\",\n  \"redis\": \"ok\",\n  \"qdrant\": \"ok\",\n  \"storage\": \"ok\"\n}"
+            },
+            {
+              "name": "Degraded",
+              "status": "Service Unavailable",
+              "code": 503,
+              "body": "{\n  \"status\": \"degraded\",\n  \"postgres\": \"ok\",\n  \"redis\": \"error: connection refused\",\n  \"qdrant\": \"ok\",\n  \"storage\": \"ok\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Metrics",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/metrics", "host": ["{{base_url}}"], "path": ["metrics"] },
+            "description": "Platform-wide counts: active tenants, total documents ingested, active documents, failed ingestions."
+          },
+          "response": [
+            {
+              "name": "Example",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"active_tenants\": 3,\n  \"total_documents_ingested\": 47,\n  \"active_documents\": 44,\n  \"failed_ingestions\": 3\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tenants",
+      "description": "Tenant management — no authentication required.",
+      "item": [
+        {
+          "name": "Create Tenant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('tenant_id', json.id); }",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/tenants", "host": ["{{base_url}}"], "path": ["api", "v1", "tenants"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corp\",\n  \"isolation_tier\": \"standard\",\n  \"max_documents\": 10000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Create a new tenant. `isolation_tier` options: `standard`, `enterprise`, `regulated`.\n\nThe `id` is automatically saved to the `tenant_id` collection variable."
+          },
+          "response": [
+            {
+              "name": "Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"617009be-5177-4dc1-96b2-c3682cc68b62\",\n  \"name\": \"Acme Corp\",\n  \"isolation_tier\": \"standard\",\n  \"max_documents\": 10000,\n  \"config\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Tenant",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/{{tenant_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tenants", "{{tenant_id}}"]
+            },
+            "description": "Retrieve tenant details by ID."
+          },
+          "response": [
+            {
+              "name": "Found",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"617009be-5177-4dc1-96b2-c3682cc68b62\",\n  \"name\": \"Acme Corp\",\n  \"isolation_tier\": \"standard\",\n  \"max_documents\": 10000,\n  \"config\": {}\n}"
+            },
+            {
+              "name": "Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{ \"detail\": \"Tenant not found\" }"
+            }
+          ]
+        },
+        {
+          "name": "Update Tenant Config",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/{{tenant_id}}/config",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tenants", "{{tenant_id}}", "config"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"config\": {\n    \"embedding_model\": \"text-embedding-3-small\",\n    \"llm_model\": \"claude-sonnet-4-6\",\n    \"chunk_size\": 512,\n    \"system_prompt\": \"You are a helpful legal document assistant.\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Merge-patch the tenant's configuration. Config fields are merged (not replaced). Supports any key-value pairs — the pipeline reads well-known keys (`embedding_model`, `llm_model`, `chunk_size`, `system_prompt`)."
+          }
+        },
+        {
+          "name": "Create API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.raw_key) { pm.collectionVariables.set('api_key', json.raw_key); }",
+                  "if (json.id) { pm.collectionVariables.set('key_id', json.id); }",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/{{tenant_id}}/api-keys",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tenants", "{{tenant_id}}", "api-keys"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"production\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Create an API key for a tenant. The `raw_key` (format: `rag_live_...`) is returned **only once** — store it immediately.\n\nThe `raw_key` and `id` are automatically saved to collection variables."
+          },
+          "response": [
+            {
+              "name": "Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"a3f1c2d4-...\",\n  \"key_prefix\": \"rag_live_ZhmCCv\",\n  \"name\": \"production\",\n  \"raw_key\": \"rag_live_ZhmCCvrXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Revoke API Key",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/tenants/{{tenant_id}}/api-keys/{{key_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "tenants", "{{tenant_id}}", "api-keys", "{{key_id}}"]
+            },
+            "description": "Revoke (soft-delete) an API key. Returns 204 No Content. Subsequent requests using this key will receive 401."
+          },
+          "response": [
+            {
+              "name": "Revoked",
+              "status": "No Content",
+              "code": 204,
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "description": "Document upload and management. All endpoints require `Authorization: Bearer` header.",
+      "item": [
+        {
+          "name": "Upload Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('document_id', json.id); }",
+                  "pm.test('Status 202', () => pm.response.to.have.status(202));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "documents"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Supported: .pdf .docx .doc .txt .md .html .htm .pptx .xlsx .csv (max 100 MB)"
+                }
+              ]
+            },
+            "description": "Upload a document for async ingestion. Returns 202 immediately with `status: processing`.\n\nPoll **Get Document** until `status` becomes `active` (success) or `failed` (error).\n\nUploading the same file twice returns the existing document (content-hash dedup — transparent to caller).\n\nThe returned `id` is saved to the `document_id` variable."
+          },
+          "response": [
+            {
+              "name": "Accepted",
+              "status": "Accepted",
+              "code": 202,
+              "body": "{\n  \"id\": \"1b1bca09-60da-4881-98be-ded243faf8a5\",\n  \"filename\": \"contract.pdf\",\n  \"file_type\": \".pdf\",\n  \"file_size_bytes\": 245760,\n  \"status\": \"processing\",\n  \"chunk_count\": null,\n  \"error_message\": null\n}"
+            },
+            {
+              "name": "Unsupported File Type",
+              "status": "Unsupported Media Type",
+              "code": 415,
+              "body": "{ \"detail\": \"Unsupported file type '.mp4'. Allowed: .csv, .doc, .docx, .htm, .html, .md, .pdf, .pptx, .txt, .xlsx\" }"
+            },
+            {
+              "name": "File Too Large",
+              "status": "Request Entity Too Large",
+              "code": 413,
+              "body": "{ \"detail\": \"File too large. Maximum is 100 MB.\" }"
+            }
+          ]
+        },
+        {
+          "name": "Get Document",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "documents", "{{document_id}}"]
+            },
+            "description": "Get a document's current status and metadata.\n\n`status` values:\n- `processing` — ingestion in progress\n- `active` — indexed and queryable\n- `failed` — ingestion failed; see `error_message`\n- `deleting` — deletion in progress"
+          },
+          "response": [
+            {
+              "name": "Active (indexed)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"1b1bca09-60da-4881-98be-ded243faf8a5\",\n  \"filename\": \"contract.pdf\",\n  \"file_type\": \".pdf\",\n  \"file_size_bytes\": 245760,\n  \"status\": \"active\",\n  \"chunk_count\": 16,\n  \"error_message\": null\n}"
+            },
+            {
+              "name": "Still Processing",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"1b1bca09-...\",\n  \"filename\": \"contract.pdf\",\n  \"file_type\": \".pdf\",\n  \"file_size_bytes\": 245760,\n  \"status\": \"processing\",\n  \"chunk_count\": null,\n  \"error_message\": null\n}"
+            },
+            {
+              "name": "Failed",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"1b1bca09-...\",\n  \"filename\": \"corrupt.pdf\",\n  \"file_type\": \".pdf\",\n  \"file_size_bytes\": 1024,\n  \"status\": \"failed\",\n  \"chunk_count\": null,\n  \"error_message\": \"Failed to parse document: unexpected EOF\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "documents"]
+            },
+            "description": "List all documents for the authenticated tenant, ordered by upload date descending. Results are tenant-scoped — no cross-tenant leakage."
+          },
+          "response": [
+            {
+              "name": "Example",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"documents\": [\n    {\n      \"id\": \"1b1bca09-...\",\n      \"filename\": \"vendor_a_msa.html\",\n      \"file_type\": \".html\",\n      \"file_size_bytes\": 18432,\n      \"status\": \"active\",\n      \"chunk_count\": 16,\n      \"error_message\": null\n    },\n    {\n      \"id\": \"2c2dcb10-...\",\n      \"filename\": \"vendor_b_sow.html\",\n      \"file_type\": \".html\",\n      \"file_size_bytes\": 22016,\n      \"status\": \"active\",\n      \"chunk_count\": 11,\n      \"error_message\": null\n    }\n  ],\n  \"total\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{api_key}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "documents", "{{document_id}}"]
+            },
+            "description": "Delete a document and all associated data: Postgres record, Qdrant vectors, and S3 objects (raw file, parsed JSON, chunks JSON). Returns 204 No Content."
+          },
+          "response": [
+            {
+              "name": "Deleted",
+              "status": "No Content",
+              "code": 204,
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Query",
+      "description": "RAG query endpoints. Require `Authorization: Bearer` header. Documents must be `status: active` before they appear in results.",
+      "item": [
+        {
+          "name": "Query (blocking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.conversation_id) { pm.collectionVariables.set('conversation_id', json.conversation_id); }",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has answer', () => pm.expect(json.answer).to.be.a('string').and.not.empty);",
+                  "pm.test('Has sources', () => pm.expect(json.sources).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization",    "value": "Bearer {{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/query",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "query"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What is the liability cap?\",\n  \"top_k\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Ask a question over the tenant's indexed documents. Returns a complete answer with citations.\n\n**Request fields:**\n- `question` (required) — 1–2000 characters\n- `conversation_id` (optional) — UUID from a previous response to continue a conversation\n- `top_k` (optional, default 10, max 50) — number of chunks to retrieve\n- `document_ids` (optional) — restrict retrieval to specific document UUIDs\n\nThe `conversation_id` from the response is saved automatically for follow-up questions."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"answer\": \"The liability cap is set to the total fees paid or payable by Customer in the twelve (12) months immediately preceding the event giving rise to liability [SRC_1].\",\n  \"sources\": [\n    {\n      \"document_id\": \"1b1bca09-60da-4881-98be-ded243faf8a5\",\n      \"filename\": \"vendor_a_msa.html\",\n      \"chunk_index\": 8,\n      \"page_numbers\": [],\n      \"section_title\": \"9. LIMITATION OF LIABILITY\",\n      \"text\": \"EACH PARTY'S TOTAL CUMULATIVE LIABILITY SHALL NOT EXCEED THE TOTAL FEES PAID OR PAYABLE BY CUSTOMER IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO LIABILITY.\",\n      \"score\": 0.91\n    }\n  ],\n  \"conversation_id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n  \"is_degraded\": false,\n  \"input_tokens\": 1840,\n  \"output_tokens\": 62,\n  \"model\": \"claude-sonnet-4-5-20251001\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Query — Follow-up (conversation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization",    "value": "Bearer {{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/query",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "query"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Does that cap apply to indemnification obligations too?\",\n  \"conversation_id\": \"{{conversation_id}}\",\n  \"top_k\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Continue a conversation by passing the `conversation_id` from a previous response. The pipeline resolves pronouns (\"that cap\") using conversation memory."
+          }
+        },
+        {
+          "name": "Query — Scoped to documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization",    "value": "Bearer {{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/query",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "query"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What are the data migration acceptance criteria?\",\n  \"top_k\": 10,\n  \"document_ids\": [\"{{document_id}}\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Restrict retrieval to one or more specific documents using `document_ids`. Useful when the tenant has many documents but the user is working with a specific contract."
+          }
+        },
+        {
+          "name": "Query (streaming SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization",    "value": "Bearer {{api_key}}" },
+              { "key": "Accept",       "value": "text/event-stream" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/query/stream",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "query", "stream"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Summarize the key payment terms and late fees.\",\n  \"top_k\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Streaming version of /query. Returns a `text/event-stream` response.\n\n**SSE event types (in order):**\n```\ndata: {\"type\": \"chunk\",   \"content\": \"The payment...\"}\ndata: {\"type\": \"chunk\",   \"content\": \" terms state...\"}\ndata: {\"type\": \"sources\", \"sources\": [{...}, ...]}\ndata: {\"type\": \"done\",    \"conversation_id\": \"...\", \"is_degraded\": false}\ndata: [DONE]\n```\n\nNote: Postman does not render SSE streams natively — use curl or a browser EventSource for live streaming:\n```bash\ncurl -N -X POST {{base_url}}/api/v1/query/stream \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer YOUR_KEY' \\\n  -d '{\"question\": \"What are the payment terms?\"}'\n```"
+          },
+          "response": [
+            {
+              "name": "SSE Stream",
+              "status": "OK",
+              "code": 200,
+              "body": "data: {\"type\": \"chunk\", \"content\": \"The payment terms require\"}\n\ndata: {\"type\": \"chunk\", \"content\": \" all fees to be paid within 30 days [SRC_1].\"}\n\ndata: {\"type\": \"sources\", \"sources\": [{\"document_id\": \"...\", \"filename\": \"vendor_a_msa.html\", \"chunk_index\": 4, \"section_title\": \"4. FEES AND PAYMENT\", \"score\": 0.89, \"text\": \"...\"}]}\n\ndata: {\"type\": \"done\", \"conversation_id\": \"f47ac10b-...\", \"is_degraded\": false}\n\ndata: [DONE]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

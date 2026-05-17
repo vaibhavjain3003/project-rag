@@ -29,11 +29,12 @@ Element dict schema (JSON-serialisable for MinIO caching):
 from __future__ import annotations
 
 import io
-import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
+import structlog
+
+logger = structlog.get_logger(__name__)
 
 _EXT_TO_MIME: dict[str, str] = {
     ".pdf":  "application/pdf",

@@ -1,0 +1,264 @@
+STATEMENT OF WORK AND PROFESSIONAL SERVICES AGREEMENT
+
+This Statement of Work ("SOW") is entered into as of January 15, 2024 ("Effective Date") by and between:
+
+CloudSphere Inc., a California corporation, with principal offices at 3000 Sand Hill Road, Building 2, Suite 110, Menlo Park, CA 94025 ("Service Provider")
+
+and
+
+Meridian Healthcare Systems LLC, a Texas limited liability company, with principal offices at 4100 Medical Center Drive, Houston, TX 77030 ("Client")
+
+This SOW is incorporated into and governed by the terms of the Master Services Agreement dated November 1, 2023, between the parties (the "MSA"). Capitalized terms used but not defined herein have the meanings ascribed to them in the MSA.
+
+
+1. PROJECT OVERVIEW
+
+1.1 Project Name: HIPAA-Compliant Cloud Data Migration and Analytics Platform Implementation
+
+1.2 Project Summary. Service Provider shall design, implement, and deploy a cloud-based data infrastructure platform to support Meridian Healthcare Systems' transition from legacy on-premises data warehouses to a fully managed, HIPAA-compliant cloud environment. The platform will enable real-time analytics on patient outcomes, clinical operations, and financial performance data while maintaining strict compliance with HIPAA, HITECH, and applicable state privacy laws.
+
+1.3 Business Objectives.
+- Migrate 14 terabytes of historical patient and operational data to cloud with zero data loss
+- Reduce data warehouse query latency from an average of 45 minutes to under 2 minutes for standard reports
+- Enable real-time dashboards for clinical operations staff across 12 hospital facilities
+- Achieve and maintain HIPAA compliance certification within six months of go-live
+- Reduce total cost of data infrastructure ownership by 35% within 18 months of go-live
+
+1.4 Project Duration. The project is expected to span ten (10) months from the Effective Date, concluding approximately November 15, 2024, subject to the milestones set forth in Section 5.
+
+
+2. SCOPE OF SERVICES
+
+2.1 Phase 1: Assessment and Architecture Design (Months 1–2)
+
+Service Provider shall conduct a comprehensive assessment of Client's existing data infrastructure and design the target cloud architecture. Deliverables include:
+
+(a) Current State Assessment Report documenting existing data sources, schemas, data quality issues, compliance gaps, and interdependencies across all 12 hospital facilities.
+
+(b) Target State Architecture Document specifying the recommended cloud architecture, including compute, storage, networking, security controls, and disaster recovery design. Architecture will be based on AWS GovCloud (US-East) to satisfy data residency requirements.
+
+(c) Data Classification and Compliance Matrix identifying all data elements, their sensitivity classification (PHI, PII, financial, operational), applicable regulatory requirements, and required security controls.
+
+(d) Migration Risk Assessment identifying technical, operational, and compliance risks with corresponding mitigation strategies.
+
+(e) Project Plan and Governance Framework including detailed work breakdown structure, resource plan, RACI matrix, and escalation procedures.
+
+2.2 Phase 2: Infrastructure Provisioning and Security Configuration (Months 2–4)
+
+Service Provider shall provision and configure the target cloud infrastructure using infrastructure-as-code (Terraform) to ensure reproducibility and auditability. Deliverables include:
+
+(a) Provisioned AWS GovCloud environment with VPC, subnets, security groups, IAM roles and policies, CloudTrail logging, AWS Config rules, and AWS Security Hub integration.
+
+(b) Encryption implementation: all PHI data encrypted at rest using AWS KMS with customer-managed keys (CMK); all data in transit encrypted via TLS 1.3; encryption key rotation policy documented and implemented.
+
+(c) Network security controls including VPN connectivity from Client's on-premises facilities, AWS PrivateLink endpoints for all AWS services (no public internet egress for PHI), WAF configuration, and DDoS protection.
+
+(d) HIPAA technical safeguard implementation: audit logging for all PHI access (CloudTrail + S3 + Athena query audit), automatic session timeouts, multi-factor authentication enforced for all administrative access, and emergency access procedures.
+
+(e) Disaster recovery configuration: cross-region replication to AWS GovCloud (US-West) with recovery time objective (RTO) of 4 hours and recovery point objective (RPO) of 1 hour.
+
+(f) Terraform infrastructure-as-code repository in Client's GitHub Enterprise with full documentation and runbooks.
+
+2.3 Phase 3: Data Pipeline and Migration (Months 3–7)
+
+Service Provider shall design and execute the data migration from Client's fourteen (14) on-premises Oracle and SQL Server databases. Deliverables include:
+
+(a) ETL pipeline implementation using AWS Glue for batch data ingestion and Amazon Kinesis Data Streams for real-time operational data feeds. Pipelines will implement deduplication, schema validation, data quality checks, and audit trail generation.
+
+(b) Data migration execution in five waves:
+    Wave 1 (Month 3): Non-PHI operational data (facility management, inventory, HR) — 2.1 TB
+    Wave 2 (Month 4): Historical financial records 2018–2021 — 3.4 TB
+    Wave 3 (Month 5): Historical clinical data 2018–2021 (de-identified) — 4.2 TB
+    Wave 4 (Month 6): Historical PHI 2022–2023 — 3.1 TB
+    Wave 5 (Month 7): Near-real-time replication cutover — 1.2 TB remaining
+
+(c) Data validation reports for each wave documenting row counts, checksums, data quality scores, and reconciliation with source systems.
+
+(d) Data lineage documentation mapping source-to-target transformations, implemented in Apache Atlas integrated with AWS Glue Data Catalog.
+
+2.4 Phase 4: Analytics Layer Implementation (Months 5–8)
+
+Service Provider shall implement the analytics and reporting layer. Deliverables include:
+
+(a) Data warehouse implementation on Amazon Redshift (ra3.4xlarge, 4-node cluster) with star schema dimensional models for: (i) patient outcomes analytics; (ii) clinical operations and throughput; (iii) revenue cycle and financial performance; and (iv) supply chain and inventory.
+
+(b) Amazon QuickSight dashboard implementation with 24 pre-built dashboards as specified in Appendix C (Dashboard Specifications), including role-based access control aligned to Client's RBAC model.
+
+(c) Self-service analytics enablement: Amazon QuickSight Q (NLP querying), row-level security configuration, and training materials for 150 clinical and administrative staff.
+
+(d) SageMaker ML pipeline for predictive readmission risk scoring model, trained on Client's historical patient data, with model monitoring and automated retraining cadence.
+
+2.5 Phase 5: Testing, Compliance Validation, and Go-Live (Months 8–10)
+
+(a) System integration testing (SIT) with a minimum of 500 test cases covering data accuracy, performance, security controls, and access controls.
+
+(b) User acceptance testing (UAT) support with Client's IT and clinical informatics teams for 6 weeks.
+
+(c) HIPAA compliance audit conducted by Service Provider's HIPAA Privacy and Security Officer, with remediation of any findings prior to go-live.
+
+(d) Penetration testing by a third-party security firm approved by Client, with remediation of all critical and high findings.
+
+(e) Go-live support: Service Provider will provide on-site support at Client's Houston headquarters for 2 weeks following go-live, plus 30-day hypercare period with 24/7 support coverage.
+
+(f) Knowledge transfer and handover documentation including architecture runbooks, operational procedures, incident response playbooks, and training for Client's IT team.
+
+
+3. ROLES AND RESPONSIBILITIES
+
+3.1 Service Provider Responsibilities.
+(a) Provide all personnel listed in Section 4 with the qualifications specified
+(b) Maintain all required certifications including AWS Partner certification and HIPAA compliance expertise
+(c) Comply with Client's security policies and complete required background checks for all personnel with access to PHI
+(d) Provide weekly status reports every Friday by 5:00 PM CT
+(e) Maintain a project risk register updated no less than bi-weekly
+(f) Escalate any scope changes, schedule risks, or budget variances within 2 business days of identification
+
+3.2 Client Responsibilities.
+(a) Designate a Project Sponsor (VP of IT) and Project Manager with authority to approve deliverables and authorize scope changes
+(b) Provide access to all source systems, documentation, and Subject Matter Experts (SMEs) as required by the project plan
+(c) Review and provide written approval or rejection of all deliverables within ten (10) business days of submission
+(d) Perform UAT and provide written test results and sign-off within the agreed UAT window
+(e) Ensure availability of Client IT team for knowledge transfer sessions
+(f) Obtain all necessary third-party licenses, consents, and authorizations required for data migration
+
+
+4. PROJECT TEAM AND RATES
+
+4.1 Service Provider Team
+
+Role                              Name                    Allocation    Rate (USD/hr)
+Project Manager                   Elena Rodriguez         50%           $285
+Cloud Architect (Lead)            Dr. James Park          100%          $350
+Data Engineer (Senior)            Priya Nair              100%          $310
+Data Engineer                     Kevin Okonkwo           100%          $275
+HIPAA Compliance Consultant       Sandra Mitchell         25%           $400
+Security Engineer                 Alex Thompson           50%           $325
+ML Engineer                       Wei Liu                 75%           $335
+QuickSight BI Developer           Maria Santos            75%           $260
+
+4.2 Client Designated Contacts
+
+Project Sponsor:          Dr. Robert Patel, VP Information Technology
+Project Manager:          Jennifer Kim, Senior IT Project Manager
+Clinical SME Lead:        Dr. Aisha Johnson, Chief Medical Informatics Officer
+Finance SME Lead:         Thomas Nguyen, VP Finance
+
+
+5. PROJECT MILESTONES AND PAYMENT SCHEDULE
+
+Milestone   Description                                       Target Date     Payment
+M1          Project kickoff and assessment complete          Feb 29, 2024    $95,000
+M2          Architecture design approved by Client           Mar 31, 2024    $120,000
+M3          Infrastructure provisioned and security complete May 15, 2024    $145,000
+M4          Wave 1 and Wave 2 migration complete            Jun 30, 2024    $130,000
+M5          Wave 3, 4, and 5 migration complete             Aug 31, 2024    $185,000
+M6          Analytics layer complete and UAT started        Sep 30, 2024    $160,000
+M7          UAT sign-off and compliance audit passed        Oct 31, 2024    $140,000
+M8          Go-live and hypercare period complete           Nov 30, 2024    $125,000
+
+Total Fixed Fee:  $1,100,000
+
+Travel and Expenses: Reimbursed at cost with prior written approval for expenses exceeding $500. Economy class air travel required for all flights under 4 hours. Service Provider shall not incur expenses exceeding $25,000 per month without prior written approval.
+
+
+6. CHANGE MANAGEMENT
+
+6.1 Change Request Process. Any change to the scope, schedule, or budget requires a written Change Request ("CR") document specifying: (a) description of the change; (b) reason for the change; (c) impact on schedule; (d) impact on cost; and (e) impact on risk. Change Requests must be signed by authorized representatives of both parties before work begins.
+
+6.2 Minor Changes. Changes estimated at less than $10,000 and having no impact on the milestone schedule may be approved via email by the Client Project Manager and Service Provider Project Manager without a formal CR.
+
+6.3 Reserved Hours. Client may purchase up to 200 hours of reserved capacity at the blended rate of $300 per hour for minor enhancements and post-go-live support within 90 days of go-live.
+
+
+7. ACCEPTANCE CRITERIA
+
+7.1 General Criteria. A deliverable is considered accepted when Client provides written approval. If Client does not provide written approval or rejection within ten (10) business days, the deliverable is deemed accepted.
+
+7.2 Data Migration Acceptance Criteria. Each migration wave is accepted when:
+(a) Row count reconciliation shows 100% of source records migrated
+(b) Data quality score (completeness, accuracy, consistency) is ≥ 98% as measured by automated validation scripts
+(c) No critical or high data quality issues remain open
+(d) PHI access audit logs are functioning and capturing all required events
+(e) Client's clinical informatics team has validated a random sample of 500 patient records per wave
+
+7.3 Analytics Performance Criteria. The analytics layer is accepted when:
+(a) 95th percentile query latency ≤ 2 minutes for standard report queries (as defined in Appendix C)
+(b) Dashboard load time ≤ 30 seconds for all QuickSight dashboards
+(c) All 24 dashboards produce results matching Client's existing reports within 0.5% margin
+(d) Concurrent user load test: 200 simultaneous users without degradation
+
+7.4 Security and Compliance Criteria. Go-live is conditional upon:
+(a) Zero critical or high findings in penetration test report
+(b) HIPAA compliance audit passed with no major findings
+(c) All CloudTrail audit logs reviewed and confirmed capturing PHI access events
+(d) Business Associate Agreement (BAA) countersigned by AWS GovCloud confirmed
+
+
+8. INTELLECTUAL PROPERTY AND DELIVERABLE OWNERSHIP
+
+8.1 Work Product. All deliverables, documentation, code, configurations, and other work product created specifically for Client under this SOW ("Work Product") shall be owned by Client upon full payment of all Fees associated with the relevant milestone.
+
+8.2 Pre-Existing IP. Service Provider retains ownership of all pre-existing tools, frameworks, libraries, and methodologies used in performing the services ("Service Provider IP"). Service Provider grants Client a non-exclusive, perpetual license to use Service Provider IP embedded in the Work Product solely in connection with the deliverables.
+
+8.3 Open Source. Service Provider shall disclose any open-source components included in the deliverables and ensure all such components are used in compliance with their applicable licenses.
+
+
+9. HIPAA BUSINESS ASSOCIATE AGREEMENT
+
+The parties acknowledge that Service Provider will have access to Protected Health Information (PHI) as defined by HIPAA in performing this SOW. The Business Associate Agreement attached as Exhibit 1 to this SOW governs Service Provider's obligations with respect to PHI and is incorporated herein by reference.
+
+Key BAA obligations applicable to this project:
+- Service Provider shall use PHI only as necessary to perform services under this SOW
+- PHI shall not leave AWS GovCloud (US) at any time, including on Service Provider personnel devices
+- Service Provider shall report any suspected or actual PHI breach to Client within 24 hours
+- All Service Provider personnel with access to PHI shall complete HIPAA training prior to first access
+- Service Provider shall delete or return all PHI within 30 days of SOW completion
+
+
+10. CONFIDENTIALITY AND NON-SOLICITATION
+
+10.1 Project Confidentiality. All information shared between the parties in connection with this project, including Client's patient data structures, clinical workflows, financial data, and IT architecture, is Confidential Information subject to the MSA's confidentiality provisions.
+
+10.2 Non-Solicitation. During the term of this SOW and for twelve (12) months thereafter, neither party shall solicit for employment any person employed or engaged by the other party who was directly involved in the project, without the prior written consent of the other party.
+
+
+SIGNATURES
+
+This Statement of Work is hereby agreed to and executed as of the Effective Date.
+
+CLOUDSPHERE INC.
+By: ___________________________
+Name: Dr. Neha Gupta
+Title: Vice President, Professional Services
+Date: January 15, 2024
+
+MERIDIAN HEALTHCARE SYSTEMS LLC
+By: ___________________________
+Name: Dr. Robert Patel
+Title: Vice President, Information Technology
+Date: January 15, 2024
+
+
+APPENDIX A — COMPLIANCE REFERENCES
+
+The following regulations and standards govern this engagement:
+- Health Insurance Portability and Accountability Act (HIPAA), 45 CFR Parts 160 and 164
+- Health Information Technology for Economic and Clinical Health Act (HITECH)
+- Texas Health & Safety Code Chapter 181 (Texas Medical Records Privacy Act)
+- NIST Special Publication 800-66 Rev. 2 (Implementing the HIPAA Security Rule)
+- NIST Special Publication 800-53 Rev. 5 (Security and Privacy Controls)
+- SOC 2 Type II (Service Provider maintains current certification)
+- FedRAMP Moderate baseline (AWS GovCloud)
+
+
+APPENDIX B — TECHNICAL ARCHITECTURE SUMMARY
+
+Target Architecture Components:
+- Compute: AWS GovCloud (us-gov-east-1) primary, (us-gov-west-1) DR
+- Data Ingestion: AWS Glue 4.0, Amazon Kinesis Data Streams, AWS Data Migration Service
+- Data Storage: Amazon S3 (raw/refined/curated zones), Amazon Redshift ra3.4xlarge (4 nodes)
+- Analytics: Amazon QuickSight Enterprise, Amazon SageMaker Studio
+- Security: AWS KMS (CMK), AWS CloudTrail, AWS Security Hub, AWS Config, Amazon GuardDuty
+- Networking: AWS Direct Connect (10 Gbps) from Houston HQ, AWS PrivateLink, AWS WAF
+- Monitoring: Amazon CloudWatch, AWS X-Ray, PagerDuty integration for alerting
+- IaC: Terraform 1.6+, stored in Client's GitHub Enterprise, CI/CD via GitHub Actions

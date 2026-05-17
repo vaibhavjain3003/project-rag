@@ -2,11 +2,12 @@
 Search abstractions for the retrieval pipeline.
 
 Design:
-  SearchResult     — value object carrying everything downstream needs from one chunk.
-  VectorSearcher   — wraps VectorStore; converts Qdrant ScoredPoints to SearchResults.
-  KeywordSearcher  — ABC for BM25/keyword search.
-  StubKeywordSearcher — placeholder; returns empty list.
-    Production swap: implement OpenSearchKeywordSearcher(KeywordSearcher) and register it.
+  SearchResult        — value object carrying everything downstream needs from one chunk.
+  VectorSearcher      — wraps VectorStore; converts Qdrant ScoredPoints to SearchResults.
+  KeywordSearcher     — ABC for BM25/keyword search.
+  NullKeywordSearcher — Null-object implementation; runs vector-only retrieval.
+    Swap: implement OpenSearchKeywordSearcher(KeywordSearcher) or use Qdrant sparse
+    vectors (fastembed BM25) to enable full hybrid retrieval.
     Requires zero changes to the retrieval pipeline.
 
 Why separate VectorSearcher from VectorStore:
@@ -158,15 +159,18 @@ class KeywordSearcher(ABC):
     ) -> list[SearchResult]: ...
 
 
-class StubKeywordSearcher(KeywordSearcher):
+class NullKeywordSearcher(KeywordSearcher):
     """
-    Placeholder that returns no results.
+    Null-object implementation of KeywordSearcher.
 
-    The pipeline is already designed for hybrid retrieval; this stub means
-    vector-only search runs in dev mode without requiring an OpenSearch cluster.
-    Register OpenSearchKeywordSearcher in production to enable full hybrid search.
+    Returns no keyword results, giving the pipeline pure vector-only retrieval.
+    The RRF fusion layer handles an empty keyword list gracefully — vector results
+    are ranked by their vector scores alone.
+
+    Replace with OpenSearchKeywordSearcher or a Qdrant sparse-vector (fastembed
+    BM25) implementation to enable full hybrid retrieval.
     """
 
     async def search(self, query_text, tenant_id, top_k=50, document_ids=None) -> list[SearchResult]:
-        logger.debug("keyword_search_stub", hint="OpenSearch not configured — using vector-only retrieval")
+        logger.debug("keyword_search_disabled", mode="vector-only")
         return []

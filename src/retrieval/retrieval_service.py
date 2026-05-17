@@ -3,7 +3,7 @@ RetrievalService — hybrid search orchestrator.
 
 Pipeline per query variant:
   vector_results  = VectorSearcher.search(query)
-  keyword_results = KeywordSearcher.search(query)  (stub → [] in dev)
+  keyword_results = KeywordSearcher.search(query)  (NullKeywordSearcher → [] when BM25 not configured)
   fused           = RRFusion.fuse(vector_results, keyword_results)
 
 Across all query variants:
@@ -24,8 +24,8 @@ import structlog
 
 from src.core.circuit_breaker import CircuitOpenError
 from src.retrieval.fusion import RRFusion
-from src.retrieval.reranker import Reranker, PassthroughReranker
-from src.retrieval.searcher import KeywordSearcher, SearchResult, StubKeywordSearcher, VectorSearcher
+from src.retrieval.reranker import Reranker, ScoreOrderReranker
+from src.retrieval.searcher import KeywordSearcher, NullKeywordSearcher, SearchResult, VectorSearcher
 from src.services.embedding import EmbeddingProvider, get_embedding_provider
 
 logger = structlog.get_logger()
@@ -118,7 +118,7 @@ def build_retrieval_service(embedding_provider: EmbeddingProvider | None = None)
     provider = embedding_provider or get_embedding_provider()
     return RetrievalService(
         vector_searcher=VectorSearcher(embedding_provider=provider),
-        keyword_searcher=StubKeywordSearcher(),  # swap: OpenSearchKeywordSearcher()
+        keyword_searcher=NullKeywordSearcher(),
         fusion=RRFusion(k=60),
-        reranker=PassthroughReranker(),           # swap: BGEReranker() or CohereReranker()
+        reranker=ScoreOrderReranker(),
     )

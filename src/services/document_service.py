@@ -94,6 +94,16 @@ class DocumentService:
         content_hash = hashlib.sha256(content).hexdigest()
         existing     = await self._find_by_hash(content_hash, tenant, db)
         if existing:
+            if existing.status != "failed":
+                # Already active or processing — return as-is (transparent dedup)
+                return existing
+            # Previous attempt failed — reset and retry ingestion
+            existing.status        = "processing"
+            existing.error_message = None
+            existing.chunk_count   = None
+            await db.commit()
+            await db.refresh(existing)
+            self._dispatch_ingestion(existing, tenant)
             return existing
 
         doc = await self._create_record(content, filename, suffix, content_hash, tenant, db)

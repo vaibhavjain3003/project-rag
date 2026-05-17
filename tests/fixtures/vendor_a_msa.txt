@@ -1,0 +1,206 @@
+MASTER SERVICE AGREEMENT
+
+This Master Service Agreement ("Agreement") is entered into as of March 1, 2024 ("Effective Date") by and between:
+
+Acme Technologies LLC, a Delaware limited liability company, with its principal place of business at 1200 Market Street, Suite 400, San Francisco, CA 94102 ("Vendor")
+
+and
+
+Zenith Financial Group Inc., a New York corporation, with its principal place of business at 55 Water Street, 40th Floor, New York, NY 10041 ("Customer")
+
+WHEREAS, Vendor desires to provide certain software and professional services to Customer, and Customer desires to obtain such services from Vendor on the terms and conditions set forth herein.
+
+NOW, THEREFORE, in consideration of the mutual promises and covenants contained herein, and for other good and valuable consideration, the receipt and sufficiency of which are hereby acknowledged, the parties agree as follows:
+
+
+1. DEFINITIONS
+
+1.1 "Authorized Users" means Customer's employees, contractors, and agents who are authorized by Customer to access and use the Services.
+
+1.2 "Confidential Information" means any information disclosed by one party to the other that is designated as confidential or that reasonably should be understood to be confidential given the nature of the information and circumstances of disclosure. Confidential Information includes, without limitation, technical data, trade secrets, business plans, financial information, customer lists, product roadmaps, and pricing information.
+
+1.3 "Customer Data" means all data, content, and information submitted by Customer or its Authorized Users through the Services, including but not limited to financial records, transaction data, personally identifiable information, and proprietary business data.
+
+1.4 "Documentation" means the user manuals, technical specifications, API documentation, and other written materials provided by Vendor relating to the Services.
+
+1.5 "Fees" means the amounts payable by Customer to Vendor as set forth in each Order Form executed pursuant to this Agreement.
+
+1.6 "Order Form" means a written or electronic ordering document that references this Agreement and specifies the Services to be provided, applicable fees, subscription terms, and any additional terms.
+
+1.7 "Services" means the software-as-a-service platform, APIs, and professional services described in each Order Form, including all updates, modifications, and enhancements thereto.
+
+1.8 "Service Level Agreement" or "SLA" means the performance and availability commitments described in Exhibit A attached hereto.
+
+1.9 "Subscription Term" means the period during which Customer is authorized to access and use the Services as specified in an Order Form.
+
+
+2. SERVICES
+
+2.1 Provision of Services. Subject to the terms and conditions of this Agreement, Vendor shall make the Services available to Customer and its Authorized Users during the Subscription Term. Vendor will provide the Services in accordance with the Documentation and the applicable Service Level Agreement.
+
+2.2 Access and Use. Customer may access and use the Services solely for its internal business purposes. Customer is responsible for ensuring that all Authorized Users comply with the terms of this Agreement and any applicable Order Forms.
+
+2.3 Professional Services. Where Customer orders professional services (including implementation, configuration, training, or consulting), Vendor shall perform such services in a professional and workmanlike manner consistent with industry standards. Professional services are subject to the specific terms and deliverables described in the applicable Order Form or Statement of Work.
+
+2.4 API Usage. To the extent the Services include API access, Customer may integrate the Services with Customer's own applications subject to the usage limits and technical specifications set forth in the Documentation. Vendor may monitor API usage and may limit or suspend access if Customer exceeds permitted usage levels.
+
+2.5 Updates and Modifications. Vendor may modify the Services from time to time, including adding or removing features, provided that Vendor shall not materially diminish the functionality of the Services during any paid Subscription Term without providing thirty (30) days prior written notice to Customer.
+
+2.6 Subcontractors. Vendor may use subcontractors to provide portions of the Services, provided that Vendor remains responsible for the performance of any subcontractors and ensures that subcontractors are bound by confidentiality obligations at least as protective as those set forth herein.
+
+
+3. CUSTOMER RESPONSIBILITIES
+
+3.1 Account Security. Customer is responsible for maintaining the security of its account credentials. Customer shall (a) use commercially reasonable efforts to prevent unauthorized access to or use of the Services, (b) promptly notify Vendor of any known or suspected unauthorized use of Customer's account or any breach of security, and (c) ensure that Authorized Users do not share login credentials.
+
+3.2 Acceptable Use. Customer shall not, and shall ensure that Authorized Users do not: (a) use the Services for any unlawful purpose or in violation of any applicable laws or regulations; (b) transmit any content that is defamatory, obscene, harmful, or otherwise objectionable; (c) interfere with or disrupt the integrity or performance of the Services; (d) attempt to gain unauthorized access to the Services or related systems; (e) reverse engineer, decompile, or disassemble the Services; or (f) use the Services to build a competitive product.
+
+3.3 Data Accuracy. Customer is solely responsible for the accuracy, quality, integrity, and legality of all Customer Data submitted to the Services. Vendor has no obligation to verify the accuracy of Customer Data.
+
+3.4 Regulatory Compliance. Customer is responsible for determining whether the Services are suitable for its particular regulatory environment and for obtaining any consents or permissions required by applicable law for the processing of Customer Data.
+
+
+4. FEES AND PAYMENT
+
+4.1 Subscription Fees. Customer shall pay all Fees as specified in the applicable Order Form. Unless otherwise specified, all Fees are due and payable within thirty (30) days of the invoice date.
+
+4.2 Fee Schedule. The initial Subscription Fee for the Enterprise Platform is USD $120,000 per year, invoiced annually in advance. Professional Services are billed at USD $250 per hour, invoiced monthly in arrears.
+
+4.3 Late Payment. Any Fees not paid within thirty (30) days of the invoice date shall accrue interest at the rate of 1.5% per month (or the maximum rate permitted by applicable law, if lower) from the date due until the date paid.
+
+4.4 Taxes. All Fees are exclusive of applicable taxes, levies, duties, or similar governmental assessments, including value-added, sales, use, or withholding taxes. Customer is responsible for paying all such taxes, excluding taxes based on Vendor's income.
+
+4.5 Fee Adjustments. Vendor reserves the right to increase Fees upon ninety (90) days' written notice prior to the renewal of any Subscription Term. Fee increases shall not exceed ten percent (10%) per year above the prior year's Fees unless otherwise agreed in writing.
+
+4.6 Disputed Invoices. Customer may dispute an invoice in good faith by providing written notice within fifteen (15) days of the invoice date specifying the disputed amounts and the basis for the dispute. The parties shall work together in good faith to resolve any billing disputes within thirty (30) days.
+
+
+5. INTELLECTUAL PROPERTY
+
+5.1 Vendor IP. As between the parties, Vendor retains all right, title, and interest in and to the Services, including all software, algorithms, methodologies, models, interfaces, and Documentation. No rights in the Services are granted to Customer except as expressly set forth in this Agreement.
+
+5.2 Customer Data. As between the parties, Customer retains all right, title, and interest in and to Customer Data. Customer grants Vendor a limited, non-exclusive license to access and use Customer Data solely to provide the Services and as set forth in the Privacy Policy.
+
+5.3 Feedback. Customer may provide Vendor with feedback, suggestions, or recommendations regarding the Services. Customer hereby grants Vendor a perpetual, irrevocable, worldwide, royalty-free license to use and incorporate such feedback into the Services without any obligation or compensation to Customer.
+
+5.4 Aggregate Data. Vendor may collect, analyze, and use aggregated and anonymized data derived from Customer's use of the Services for product improvement, benchmarking, and research purposes, provided that such data does not identify Customer or any individual.
+
+5.5 Restrictions. Customer shall not (a) copy, modify, or create derivative works of the Services; (b) sublicense, sell, resell, transfer, assign, or otherwise make available the Services to any third party except as expressly permitted herein; or (c) remove or obscure any proprietary notices on the Services or Documentation.
+
+
+6. CONFIDENTIALITY
+
+6.1 Obligations. Each party agrees to: (a) hold the other party's Confidential Information in strict confidence using at least the same degree of care used to protect its own confidential information, but no less than reasonable care; (b) not disclose Confidential Information to any third party except as permitted herein; and (c) use Confidential Information solely for the purposes contemplated by this Agreement.
+
+6.2 Exceptions. The confidentiality obligations do not apply to information that: (a) is or becomes publicly available through no fault of the receiving party; (b) was rightfully known to the receiving party prior to disclosure; (c) is independently developed by the receiving party without use of Confidential Information; or (d) is required to be disclosed by law or court order, provided that the receiving party provides prompt written notice to the disclosing party and cooperates with efforts to obtain a protective order.
+
+6.3 Survival. The confidentiality obligations set forth in this Section 6 shall survive termination or expiration of this Agreement for a period of five (5) years.
+
+
+7. DATA PROTECTION AND SECURITY
+
+7.1 Data Processing. Vendor shall process Customer Data only in accordance with Customer's instructions as set forth in this Agreement and the applicable Data Processing Addendum ("DPA") attached as Exhibit B.
+
+7.2 Security Measures. Vendor shall implement and maintain industry-standard technical and organizational security measures to protect Customer Data, including: (a) encryption of data in transit using TLS 1.2 or higher; (b) encryption of data at rest using AES-256; (c) access controls limiting employee access to Customer Data on a need-to-know basis; (d) regular security audits and penetration testing; and (e) incident response procedures.
+
+7.3 Security Incident Notification. In the event of a security incident that results in unauthorized access, use, disclosure, modification, or destruction of Customer Data, Vendor shall: (a) notify Customer within seventy-two (72) hours of becoming aware of the incident; (b) investigate and provide a written summary of the incident within ten (10) business days; and (c) take appropriate steps to contain and remediate the incident.
+
+7.4 Data Retention and Deletion. Upon termination or expiration of this Agreement, Vendor shall, at Customer's election, return or securely destroy all Customer Data within sixty (60) days, and certify such destruction upon Customer's written request.
+
+
+8. WARRANTIES AND REPRESENTATIONS
+
+8.1 Mutual Warranties. Each party represents and warrants that: (a) it has the legal authority to enter into this Agreement; (b) the execution and performance of this Agreement do not violate any agreements to which it is a party; and (c) it will comply with all applicable laws and regulations.
+
+8.2 Vendor Warranties. Vendor represents and warrants that: (a) the Services will perform materially in accordance with the Documentation during the Subscription Term; (b) Vendor has implemented appropriate security measures as described in Section 7; (c) the Services will not infringe any third-party intellectual property rights; and (d) Vendor has and will maintain all necessary licenses and permissions to provide the Services.
+
+8.3 Disclaimer. EXCEPT AS EXPRESSLY SET FORTH HEREIN, THE SERVICES ARE PROVIDED "AS IS" AND VENDOR DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+
+9. LIMITATION OF LIABILITY
+
+9.1 Exclusion of Consequential Damages. NEITHER PARTY SHALL BE LIABLE TO THE OTHER FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING LOSS OF PROFITS, REVENUE, GOODWILL, OR DATA, ARISING OUT OF OR RELATING TO THIS AGREEMENT, EVEN IF SUCH PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+9.2 Cap on Liability. EACH PARTY'S TOTAL CUMULATIVE LIABILITY ARISING OUT OF OR RELATING TO THIS AGREEMENT SHALL NOT EXCEED THE TOTAL FEES PAID OR PAYABLE BY CUSTOMER IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO LIABILITY.
+
+9.3 Exceptions. The limitations in Sections 9.1 and 9.2 shall not apply to: (a) Customer's obligation to pay Fees; (b) either party's indemnification obligations; (c) a party's gross negligence or willful misconduct; or (d) Vendor's breach of its confidentiality obligations.
+
+
+10. INDEMNIFICATION
+
+10.1 Vendor Indemnification. Vendor shall defend, indemnify, and hold harmless Customer and its officers, directors, employees, and agents from any third-party claims, damages, losses, and expenses (including reasonable attorneys' fees) arising from: (a) any allegation that the Services infringe any third-party intellectual property rights; or (b) Vendor's gross negligence or willful misconduct.
+
+10.2 Customer Indemnification. Customer shall defend, indemnify, and hold harmless Vendor and its officers, directors, employees, and agents from any third-party claims, damages, losses, and expenses (including reasonable attorneys' fees) arising from: (a) Customer Data, including any claim that Customer Data violates any third-party rights or applicable law; or (b) Customer's breach of Section 3.2 (Acceptable Use).
+
+10.3 Indemnification Procedure. The indemnified party shall: (a) promptly notify the indemnifying party in writing of any claim; (b) give the indemnifying party sole control of the defense and settlement; and (c) provide reasonable assistance at the indemnifying party's expense. The indemnifying party shall not settle any claim that imposes any obligation on the indemnified party without prior written consent.
+
+
+11. TERM AND TERMINATION
+
+11.1 Term. This Agreement commences on the Effective Date and continues until all Order Forms have expired or been terminated, unless earlier terminated in accordance with this Section.
+
+11.2 Termination for Cause. Either party may terminate this Agreement upon thirty (30) days' written notice if the other party materially breaches this Agreement and fails to cure such breach within the notice period.
+
+11.3 Termination for Insolvency. Either party may immediately terminate this Agreement if the other party: (a) becomes insolvent or makes a general assignment for the benefit of creditors; (b) files or has filed against it a petition in bankruptcy; or (c) has a receiver appointed.
+
+11.4 Effect of Termination. Upon termination or expiration: (a) all licenses granted hereunder shall immediately terminate; (b) Customer shall cease all use of the Services; (c) each party shall promptly return or destroy the other party's Confidential Information; and (d) all accrued payment obligations shall survive.
+
+11.5 Suspension. Vendor may suspend access to the Services without notice if Customer: (a) fails to pay any undisputed Fees when due after ten (10) days' written notice; (b) violates Section 3.2 (Acceptable Use); or (c) poses an immediate security risk to the Services or other customers.
+
+
+12. GENERAL PROVISIONS
+
+12.1 Governing Law. This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict of law provisions. Any disputes shall be resolved exclusively in the state or federal courts located in Wilmington, Delaware.
+
+12.2 Dispute Resolution. Before initiating any legal action, the parties agree to attempt to resolve disputes through good faith negotiation for at least thirty (30) days. If unresolved, disputes shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in English in New York, NY.
+
+12.3 Force Majeure. Neither party shall be liable for any failure or delay in performance due to causes beyond its reasonable control, including acts of God, natural disasters, government actions, war, terrorism, or internet service provider failures, provided that the affected party provides prompt notice and uses commercially reasonable efforts to resume performance.
+
+12.4 Assignment. Neither party may assign this Agreement without the prior written consent of the other party, except that either party may assign this Agreement in connection with a merger, acquisition, or sale of all or substantially all of its assets.
+
+12.5 Entire Agreement. This Agreement, together with all Order Forms, Exhibits, and addenda, constitutes the entire agreement between the parties with respect to its subject matter and supersedes all prior agreements and understandings. Any modification must be in writing and signed by authorized representatives of both parties.
+
+12.6 Severability. If any provision of this Agreement is held to be invalid or unenforceable, the remaining provisions shall continue in full force and effect.
+
+12.7 Waiver. The failure of either party to enforce any right or provision shall not be deemed a waiver of such right or provision.
+
+12.8 Notices. All notices shall be in writing and delivered by: (a) hand delivery; (b) nationally recognized overnight courier; or (c) certified mail with return receipt requested, to the addresses set forth above or as updated by written notice.
+
+
+EXHIBIT A — SERVICE LEVEL AGREEMENT
+
+Uptime Commitment
+Vendor commits to 99.9% monthly uptime for the production Services, excluding scheduled maintenance windows (maximum 4 hours per month, with 72 hours advance notice) and circumstances constituting force majeure.
+
+Uptime is calculated as: ((total minutes in month - downtime minutes) / total minutes in month) × 100
+
+Service Credits
+If uptime falls below the committed level, Customer is entitled to service credits as follows:
+- Uptime 99.0% – 99.9%: Credit equal to 5% of monthly Fees
+- Uptime 95.0% – 99.0%: Credit equal to 15% of monthly Fees
+- Uptime below 95.0%:   Credit equal to 30% of monthly Fees
+
+Credits are Customer's sole and exclusive remedy for SLA failures and will be applied to the next invoice.
+
+Support Response Times
+- Priority 1 (system down):        Response within 1 hour, resolution target 4 hours
+- Priority 2 (major impairment):   Response within 4 hours, resolution target 24 hours
+- Priority 3 (minor issue):        Response within 1 business day, resolution target 5 business days
+- Priority 4 (general inquiry):    Response within 2 business days
+
+Support is available via dedicated email (enterprise-support@acme.io) and phone (1-800-555-2600) 24 hours per day, 7 days per week for Priority 1 and Priority 2 incidents.
+
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+ACME TECHNOLOGIES LLC
+By: ___________________________
+Name: Sarah Chen
+Title: Chief Executive Officer
+Date: March 1, 2024
+
+ZENITH FINANCIAL GROUP INC.
+By: ___________________________
+Name: Marcus Williams
+Title: Chief Procurement Officer
+Date: March 1, 2024
